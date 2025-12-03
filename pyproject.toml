@@ -1,0 +1,23 @@
+[project]
+name = "mdconvert-cli"
+version = "0.2.0"
+description = "Convert Markdown files to PDF or DOCX"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "click>=8.3.1",
+    "markdown>=3.10",
+    "weasyprint>=66.0",
+    "pypandoc>=1.13",
+]
+
+[project.scripts]
+mdconvert = "mdconvert_cli:main"
+md2pdf = "mdconvert_cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["mdconvert_cli"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
