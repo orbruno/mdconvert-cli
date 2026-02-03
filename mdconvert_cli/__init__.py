@@ -21,7 +21,12 @@ import sys
     type=click.Path(exists=True),
     help="Path to custom CSS file (PDF only)"
 )
-def main(input_file, output_file, format, css):
+def main(
+    input_file: str,
+    output_file: str | None,
+    format: str | None,
+    css: str | None
+) -> None:
     """
     Convert a Markdown file to PDF or DOCX.
 
