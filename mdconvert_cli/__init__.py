@@ -3,16 +3,34 @@ mdconvert-cli: Convert Markdown files to PDF or DOCX
 
 A simple CLI tool to convert Markdown files to various document formats.
 """
+from pathlib import Path
+
 import click
-import os
-import sys
+
+
+FORMAT_MAP = {".pdf": "pdf", ".docx": "docx"}
+
+
+def _detect_format(output_file: str | None) -> str:
+    """Detect output format from file extension, defaulting to PDF."""
+    if not output_file:
+        return "pdf"
+
+    ext = Path(output_file).suffix.lower()
+    if ext in FORMAT_MAP:
+        return FORMAT_MAP[ext]
+
+    click.echo(
+        click.style(f"Warning: Unknown extension '{ext}', defaulting to PDF", fg="yellow")
+    )
+    return "pdf"
 
 
 @click.command()
 @click.argument("input_file", type=click.Path(exists=True, readable=True))
 @click.argument("output_file", type=click.Path(writable=True), required=False)
 @click.option(
-    "--format", "-f",
+    "--format", "-f", "output_format",
     type=click.Choice(["pdf", "docx"], case_sensitive=False),
     help="Output format (auto-detected from output file extension if not specified)"
 )
@@ -24,7 +42,7 @@ import sys
 def main(
     input_file: str,
     output_file: str | None,
-    format: str | None,
+    output_format: str | None,
     css: str | None
 ) -> None:
     """
@@ -51,37 +69,15 @@ def main(
     # Backward compatible (defaults to PDF)
     md2pdf README.md
     """
-    # Auto-detect format from output extension if not specified
-    if not format:
-        if output_file:
-            ext = os.path.splitext(output_file)[1].lower()
-            if ext == ".docx":
-                format = "docx"
-            elif ext == ".pdf":
-                format = "pdf"
-            else:
-                # Default to PDF for unknown extensions
-                format = "pdf"
-                click.echo(
-                    click.style(
-                        f"Warning: Unknown extension '{ext}', defaulting to PDF",
-                        fg="yellow"
-                    )
-                )
-        else:
-            # Default to PDF if no output file specified
-            format = "pdf"
+    if not output_format:
+        output_format = _detect_format(output_file)
 
-    # Normalize format to lowercase
-    format = format.lower()
+    output_format = output_format.lower()
 
-    # Generate default output filename if not provided
     if not output_file:
-        base_name = os.path.splitext(input_file)[0]
-        output_file = f"{base_name}.{format}"
+        output_file = str(Path(input_file).with_suffix(f".{output_format}"))
 
-    # Validate CSS option (only for PDF)
-    if css and format != "pdf":
+    if css and output_format != "pdf":
         click.echo(
             click.style(
                 "Warning: --css option is only applicable for PDF output, ignoring",
@@ -89,23 +85,14 @@ def main(
             )
         )
 
-    # Route to appropriate converter
-    try:
-        if format == "pdf":
-            from .converters.pdf import convert_to_pdf
-            convert_to_pdf(input_file, output_file, css)
-        elif format == "docx":
-            from .converters.docx import convert_to_docx
-            convert_to_docx(input_file, output_file)
-        else:
-            click.echo(
-                click.style(f"Error: Unsupported format '{format}'", fg="red"),
-                err=True
-            )
-            sys.exit(1)
-    except Exception as e:
-        # Errors are already handled in converter modules
-        sys.exit(1)
+    if output_format == "pdf":
+        from .converters.pdf import convert_to_pdf
+        convert_to_pdf(input_file, output_file, css)
+    elif output_format == "docx":
+        from .converters.docx import convert_to_docx
+        convert_to_docx(input_file, output_file)
+    else:
+        raise click.ClickException(f"Unsupported format '{output_format}'")
 
 
 if __name__ == "__main__":
