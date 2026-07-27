@@ -1,6 +1,6 @@
 # Building mdconvert-cli: A Complete Development Journey
 
-**Author**: Claude (with Orlando Bruno)
+**Author**: Orlando Bruno
 **Created**: 2025-12-03
 **Project**: mdconvert-cli v0.2.0
 
@@ -849,4 +849,4 @@ Most importantly: **The code is simple.** Anyone can read `converters/pdf.py` an
 
 **Last Updated**: 2025-12-03
 **Version**: mdconvert-cli v0.2.0
-**Author**: Claude with Orlando Bruno
+**Author**: Orlando Bruno
